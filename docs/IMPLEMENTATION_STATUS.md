@@ -40,7 +40,7 @@ A component is not considered verified merely because its source file exists.
 
 | Area | Evidence | State |
 |---|---|---|
-| Rust formatting/tests/Clippy | CI runs 52905067523 and 52905090334 (prior revision) | Passed on prior revision; new state-store tests pending CI |
+| Rust formatting/tests/Clippy | Manual EC2 Docker run after commit `ad89237377155ececc2f015b52b57d9c84dca36c` | Passed: `cargo fmt --check`, 17 tests, and Clippy with `-D warnings` |
 | Qt/C++ compilation and QML startup | CI run 52905067523 (prior revision) | Passed on prior revision |
 | EC2 container smoke test | Manual EC2 run after commit `03697ecc08b4761722ae51ec2fd53c3a4f35c81b` | Passed: health and system-info endpoints; loopback listener; no capabilities; read-only root filesystem |
 | Cuttlefish TCP reverse transport | Guest connected to host listener; payload was empty | Partially verified; HTTP integration unresolved |
