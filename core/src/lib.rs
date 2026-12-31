@@ -127,7 +127,7 @@ async fn security_headers(mut response: Response<Body>) -> Response<Body> {
 }
 
 pub fn app(config: SystemConfig, sessions: Arc<SessionManager>) -> Router {
-    let protected = Router::new()
+    let protected: Router<SystemConfig> = Router::new()
         .route("/v1/session/whoami", get(session_identity))
         .route_layer(middleware::from_fn_with_state(sessions, require_bearer));
 
