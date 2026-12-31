@@ -30,7 +30,10 @@ impl Preferences {
     fn validate(&self) -> Result<(), StateError> {
         let valid_locale = !self.locale.is_empty()
             && self.locale.len() <= 35
-            && self.locale.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
+            && self
+                .locale
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-');
         if !valid_locale {
             return Err(StateError::Invalid(
                 "locale must be a 1-35 character ASCII language tag",
@@ -140,7 +143,8 @@ impl StateStore {
                 }
                 let file = File::open(path)?;
                 let mut contents = String::with_capacity(metadata.len() as usize);
-                file.take(MAX_STATE_BYTES + 1).read_to_string(&mut contents)?;
+                file.take(MAX_STATE_BYTES + 1)
+                    .read_to_string(&mut contents)?;
                 if contents.len() as u64 > MAX_STATE_BYTES {
                     return Err(StateError::Invalid("state file exceeds 64 KiB"));
                 }
@@ -207,10 +211,8 @@ mod tests {
     impl TestDirectory {
         fn new() -> Self {
             let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
-            let path = std::env::temp_dir().join(format!(
-                "vernux-state-test-{}-{id}",
-                std::process::id()
-            ));
+            let path =
+                std::env::temp_dir().join(format!("vernux-state-test-{}-{id}", std::process::id()));
             let _ = fs::remove_dir_all(&path);
             Self(path)
         }
