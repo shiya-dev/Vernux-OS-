@@ -37,6 +37,13 @@ Unknown schema versions, unknown JSON fields, invalid values, symlink/non-file
 state paths, and oversized files fail closed; the Core does not silently reset
 or overwrite unrecognized user state.
 
+The Core now contains an internal in-memory session registry. It issues 256-bit
+random bearer tokens, stores only SHA-256 token digests, enforces bounded session
+lifetimes and capacity, and supports validation and revocation. Session creation
+is currently an internal library operation; no login, logout, or bearer-authenticated
+HTTP route is exposed.
+
 There is intentionally no HTTP write endpoint yet. State mutation will remain
-unavailable until authentication, authorization, validation, and concurrency
-semantics are implemented.
+unavailable until an identity provider, authentication middleware, authorization,
+request validation, rate limiting, and concurrency-safe persistence are implemented
+and reviewed. The API remains loopback-only.
