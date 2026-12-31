@@ -141,6 +141,11 @@ impl StateStore {
                 if metadata.len() > MAX_STATE_BYTES {
                     return Err(StateError::Invalid("state file exceeds 64 KiB"));
                 }
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    fs::set_permissions(&path, fs::Permissions::from_mode(0o600))?;
+                }
                 let file = File::open(path)?;
                 let mut contents = String::with_capacity(metadata.len() as usize);
                 file.take(MAX_STATE_BYTES + 1)
