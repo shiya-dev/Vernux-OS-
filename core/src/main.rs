@@ -5,7 +5,14 @@ fn state_directory() -> io::Result<PathBuf> {
         return Ok(PathBuf::from(path));
     }
     if let Some(path) = env::var_os("XDG_STATE_HOME") {
-        return Ok(PathBuf::from(path).join("vernux"));
+        let path = PathBuf::from(path);
+        if !path.is_absolute() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "XDG_STATE_HOME must be an absolute path",
+            ));
+        }
+        return Ok(path.join("vernux"));
     }
     let home = env::var_os("HOME")
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "HOME is not set"))?;
