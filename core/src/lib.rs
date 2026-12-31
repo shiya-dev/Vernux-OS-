@@ -116,8 +116,9 @@ mod tests {
         );
 
         let body = to_bytes(response.into_body(), 4096).await.unwrap();
-        let result: Health = serde_json::from_slice(&body).unwrap();
-        assert_eq!(result.status, "ok");
+        let result: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(result["status"], "ok");
+        assert_eq!(result["name"], "Vernux Core");
     }
 
     #[tokio::test]
