@@ -28,8 +28,10 @@ Returns the persisted, non-secret system preferences:
 
 The Core loads this file at startup from `VERNUX_STATE_DIR`, then
 `$XDG_STATE_HOME/vernux`, then `$HOME/.local/state/vernux`. The directory is
-created with owner-only permissions on Unix. The state file is bounded to 64
-KiB and writes use a same-directory temporary file, file sync, and atomic rename.
+created with owner-only permissions on Unix. Existing state files are restricted to
+owner read/write permissions on Unix. `XDG_STATE_HOME` must be an absolute path.
+The state file is bounded to 64 KiB and writes use a same-directory temporary
+file, file sync, and atomic rename.
 
 Unknown schema versions, unknown JSON fields, invalid values, symlink/non-file
 state paths, and oversized files fail closed; the Core does not silently reset
