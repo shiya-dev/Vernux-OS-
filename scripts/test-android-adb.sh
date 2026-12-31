@@ -109,14 +109,14 @@ CREATED_REVERSE=1
 android_http_get() {
   local path="$1"
   {
-    "$ADB_BIN" -s "$SERIAL" shell "printf 'GET $path HTTP/1.0\\r\\nHost: 127.0.0.1\\r\\n\\r\\n' | toybox nc -w 5 127.0.0.1 8787" 2>&1 || true
+    "$ADB_BIN" -s "$SERIAL" shell "printf 'GET $path HTTP/1.0\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n' | /system/bin/nc -w 5 -q 1 127.0.0.1 8787" 2>&1 || true
   } | tr -d '\r'
 }
 
 health="$(android_http_get /health)"
 printf '%s\n' "$health" | grep -Eq 'HTTP/1\.[01] 200' && printf '%s\n' "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' || {
   echo "ERROR: Android guest health check failed. Response: $health" >&2
-  echo "The guest must provide Toybox nc for this non-installing probe." >&2
+  echo "Check the ADB reverse mapping and guest netcat connection; the diagnostic output above is from the guest." >&2
   exit 1
 }
 
