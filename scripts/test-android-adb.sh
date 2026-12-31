@@ -44,7 +44,7 @@ fi
 for cmd in docker curl grep tr seq sleep; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: missing required command: $cmd" >&2; exit 2; }
 done
-[["$("$ADB_BIN" -s "$SERIAL" get-state 2>/dev/null || true)" == "device" ]] || {
+[[ "$("$ADB_BIN" -s "$SERIAL" get-state 2>/dev/null || true)" == "device" ]] || {
   echo "ERROR: selected ADB serial is not in device state: $SERIAL" >&2
   exit 1
 }
