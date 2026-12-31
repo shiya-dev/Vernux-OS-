@@ -44,7 +44,7 @@ if adb -s "$SERIAL" reverse --list | grep -Eq 'tcp:8787([[:space:]]|$)'; then
   exit 1
 fi
 
-CONTAINER="vernux-core-adb-$USER-$$"
+CONTAINER="vernux-core-adb-${USER:-user}-$"
 CREATED_CONTAINER=0
 CREATED_REVERSE=0
 cleanup() {
@@ -55,7 +55,9 @@ cleanup() {
     docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
   fi
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 docker build -t "$IMAGE" .
 docker run -d --name "$CONTAINER" --network host \
