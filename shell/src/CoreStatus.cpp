@@ -5,6 +5,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QUrl>
+#include <QTimer>
 
 CoreStatus::CoreStatus(QObject *parent)
     : QObject(parent)
@@ -32,9 +33,12 @@ void CoreStatus::refresh()
 
     QNetworkRequest request(QUrl(QStringLiteral("http://127.0.0.1:8787/v1/system/info")));
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("VernuxShell/0.1"));
-    request.setTransferTimeout(3000);
-
     m_reply = m_network.get(request);
+    QNetworkReply *activeReply = m_reply;
+    QTimer::singleShot(3000, activeReply, [activeReply]() {
+        if (activeReply->isRunning())
+            activeReply->abort();
+    });
     connect(m_reply, &QNetworkReply::finished, this, [this]() {
         QNetworkReply *reply = m_reply;
         m_reply = nullptr;
