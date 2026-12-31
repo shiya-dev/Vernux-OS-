@@ -4,6 +4,7 @@ set -Eeuo pipefail
 SERIAL=""
 CONFIRMED=0
 IMAGE="vernux-core-adb-test:local"
+ADB_BIN="${ADB:-}"
 
 usage() {
   cat <<'USAGE'
@@ -30,16 +31,26 @@ done
 
 [[ -n "$SERIAL" ]] || { echo "ERROR: --serial is required; no device will be selected implicitly." >&2; exit 2; }
 [[ "$CONFIRMED" -eq 1 ]] || { echo "ERROR: pass --confirm after reviewing the documented temporary ADB reverse mapping." >&2; exit 2; }
-for cmd in adb docker curl grep; do
+if [[ -z "$ADB_BIN" ]]; then
+  ADB_BIN="$(command -v adb 2>/dev/null || true)"
+fi
+if [[ -z "$ADB_BIN" && -x "$HOME/android-sdk/platform-tools/adb" ]]; then
+  ADB_BIN="$HOME/android-sdk/platform-tools/adb"
+fi
+[[ -n "$ADB_BIN" && -x "$ADB_BIN" ]] || {
+  echo "ERROR: adb not found. Install platform-tools, add adb to PATH, or set ADB=/path/to/adb." >&2
+  exit 2
+}
+for cmd in docker curl grep tr seq sleep; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: missing required command: $cmd" >&2; exit 2; }
 done
-[[ "$(adb -s "$SERIAL" get-state 2>/dev/null || true)" == "device" ]] || {
+[[ "$("$ADB_BIN" -s "$SERIAL" get-state 2>/dev/null || true)" == "device" ]] || {
   echo "ERROR: selected ADB serial is not in device state: $SERIAL" >&2
   exit 1
 }
 
 # Never overwrite a pre-existing mapping on the selected device.
-if adb -s "$SERIAL" reverse --list | grep -Eq 'tcp:8787([[:space:]]|$)'; then
+if "$ADB_BIN" -s "$SERIAL" reverse --list | grep -Eq 'tcp:8787([[:space:]]|$)'; then
   echo "ERROR: tcp:8787 already has an ADB reverse mapping; refusing to change it." >&2
   exit 1
 fi
