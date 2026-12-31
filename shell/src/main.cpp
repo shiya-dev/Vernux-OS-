@@ -2,6 +2,7 @@
 
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
 #include <QUrl>
 
 int main(int argc, char *argv[])
@@ -13,7 +14,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("coreStatus", &coreStatus);
 
-    const QUrl mainUrl(u"qrc:/qt/qml/Vernux/Shell/qml/Main.qml"_qs);
+    const QUrl mainUrl(QStringLiteral("qrc:/qt/qml/Vernux/Shell/qml/Main.qml"));
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
                      &app, [] { QCoreApplication::exit(EXIT_FAILURE); },
                      Qt::QueuedConnection);
