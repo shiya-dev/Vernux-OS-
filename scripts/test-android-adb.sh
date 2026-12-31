@@ -109,13 +109,17 @@ CREATED_REVERSE=1
 android_http_get() {
   local path="$1"
   {
-    "$ADB_BIN" -s "$SERIAL" shell "printf 'GET $path HTTP/1.0\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n' | /system/bin/nc -w 5 -q 1 127.0.0.1 8787" 2>&1 || true
+    "$ADB_BIN" -s "$SERIAL" shell "printf 'GET $path HTTP/1.0\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n' | /system/bin/nc -E -w 5 -q 1 127.0.0.1 8787; rc=\\$?; echo __NC_EXIT:\\$rc" 2>&1 || true
   } | tr -d '\r'
 }
 
 health="$(android_http_get /health)"
 printf '%s\n' "$health" | grep -Eq 'HTTP/1\.[01] 200' && printf '%s\n' "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' || {
   echo "ERROR: Android guest health check failed. Response: $health" >&2
+  echo "ADB reverse mappings:" >&2
+  "$ADB_BIN" -s "$SERIAL" reverse --list >&2 || true
+  echo "Host Core health:" >&2
+  curl --fail --silent --show-error http://127.0.0.1:8787/health >&2 || true
   echo "Check the ADB reverse mapping and guest netcat connection; the diagnostic output above is from the guest." >&2
   exit 1
 }
