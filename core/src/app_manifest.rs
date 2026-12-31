@@ -84,7 +84,6 @@ mod tests {
         assert_eq!(manifest.args, ["--profile", "default"]);
     }
 
-
     #[test]
     fn rejects_unknown_manifest_fields() {
         let input = VALID.replace(
