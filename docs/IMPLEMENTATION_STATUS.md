@@ -15,7 +15,10 @@ A component is not considered verified merely because its source file exists.
 - Qt/QML shell bootstrap with an asynchronous Core status client.
 - Shell request timeout and strict expected-Core identity check.
 - Hardened example systemd unit for a future unprivileged `vernux` account.
-- CI jobs for Rust formatting/tests/Clippy and Qt/CMake compilation plus QML startup smoke test.
+- CI jobs for Rust formatting/tests/Clippy, Qt/CMake compilation plus QML startup smoke test, and shell syntax validation for test harnesses.
+- Opt-in Android guest ADB integration harness with explicit device selection and temporary resource cleanup.
+
+- Android guest API reachability harness prepared; it has not yet been run against Cuttlefish.
 
 ## Not implemented
 
@@ -42,6 +45,7 @@ A component is not considered verified merely because its source file exists.
 | QML startup | GitHub Actions run 52905067523 | Passed |
 | EC2 container smoke test | GitHub Actions run 52905090334 | Passed; host EC2 run still pending |
 | Cuttlefish runtime | Not run | Not tested |
+| Android ADB guest API harness | Source prepared; no guest run | Not tested |
 | ARM32 build | Not configured | Not tested |
 | X6532 hardware/recovery | No validated evidence | Blocked |
 
