@@ -1,5 +1,6 @@
 pub mod app_manifest;
 pub mod auth;
+pub mod identity;
 pub mod state_store;
 
 use std::sync::Arc;
