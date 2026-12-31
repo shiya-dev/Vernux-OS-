@@ -36,3 +36,10 @@ jobs:
           QT_QPA_PLATFORM=offscreen timeout 5s build/shell/vernux-shell
           status=$?
           if [ "$status" -ne 124 ]; then exit "$status"; fi
+
+  container-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke-test restricted Core container
+        run: bash scripts/test-ec2.sh
