@@ -11,6 +11,7 @@ A component is not considered verified merely because its source file exists.
 - Read-only `GET /health`, `GET /v1/system/info`, and `GET /v1/system/config` endpoints.
 - Common response hardening headers and graceful Ctrl-C shutdown.
 - Versioned JSON state store for non-secret preferences, bounded to 64 KiB.
+- Persistent local identity store with bounded versioned JSON, Argon2id password hashes and random salts, owner-only file permissions, atomic writes, enrollment/verification library methods, and persistence tests.
 - Internal in-memory session registry with 256-bit random bearer tokens, SHA-256 token-digest storage, expiry, capacity limits, validation, and revocation.
 - Bearer authentication middleware protecting `GET /v1/session/whoami`; rejects missing, malformed, duplicate, expired, and revoked credentials, and exposes only the authenticated user ID to the handler.
 - Owner-only state directory/file permissions on Unix and atomic same-directory writes.
@@ -25,8 +26,9 @@ A component is not considered verified merely because its source file exists.
 
 ## Not implemented
 
-- User identity provider, enrollment/login/logout HTTP routes, secure token delivery lifecycle, and a complete authorization policy.
-- Session issuance is internal only; the executable currently has no public mechanism for creating a session.
+- Owner-controlled bootstrap/invitation gate for enrollment; the identity store's enrollment method is currently library-only.
+- Login/logout HTTP routes, secure token delivery lifecycle, password-attempt rate limiting, and a complete authorization policy.
+- Session issuance is internal only; the executable currently has no mechanism for creating a session.
 - HTTP mutation endpoints for system settings.
 - Service manager, dependency graph, crash supervision, or update manager.
 - App installation, signature verification, executable ownership validation,
@@ -42,7 +44,7 @@ A component is not considered verified merely because its source file exists.
 
 | Area | Evidence | State |
 |---|---|---|
-| Rust formatting/tests/Clippy | Manual EC2 Docker run after commit `b8b8e7075738e89e038ff5703591293e8dadd6a0` | Passed: `cargo fmt --check`, 21 tests, and Clippy with `-D warnings` |
+| Rust formatting/tests/Clippy | Manual EC2 Docker run after commit `b8b8e7075738e89e038ff5703591293e8dadd6a0` | Passed: `cargo fmt --check`, 21 tests, and Clippy with `-D warnings`; identity-store changes are pending verification |
 | Qt/C++ compilation and QML startup | CI run 52905067523 (prior revision) | Passed on prior revision |
 | EC2 container smoke test | Manual EC2 run after commit `03697ecc08b4761722ae51ec2fd53c3a4f35c81b` | Passed: health and system-info endpoints; loopback listener; no capabilities; read-only root filesystem |
 | Cuttlefish TCP reverse transport | Guest connected to host listener; payload was empty | Partially verified; HTTP integration unresolved |
