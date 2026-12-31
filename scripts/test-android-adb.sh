@@ -56,6 +56,16 @@ if "$ADB_BIN" -s "$SERIAL" reverse --list | grep -Eq 'tcp:8787([[:space:]]|$)'; 
 fi
 
 CONTAINER="vernux-core-adb-${USER:-user}-$"
+DOCKER=(docker)
+if ! docker info >/dev/null 2>&1; then
+  if sudo -n docker info >/dev/null 2>&1; then
+    DOCKER=(sudo -n docker)
+  else
+    echo "ERROR: Docker access denied. Configure Docker permissions or allow passwordless sudo for docker; no test resources were created." >&2
+    exit 2
+  fi
+fi
+
 CREATED_CONTAINER=0
 CREATED_REVERSE=0
 cleanup() {
@@ -63,15 +73,15 @@ cleanup() {
     "$ADB_BIN" -s "$SERIAL" reverse --remove tcp:8787 >/dev/null 2>&1 || true
   fi
   if [[ "$CREATED_CONTAINER" -eq 1 ]]; then
-    docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+    "${DOCKER[@]}" rm -f "$CONTAINER" >/dev/null 2>&1 || true
   fi
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-docker build -t "$IMAGE" .
-docker run -d --name "$CONTAINER" --network host \
+"${DOCKER[@]}" build -t "$IMAGE" .
+"${DOCKER[@]}" run -d --name "$CONTAINER" --network host \
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
   --cap-drop ALL --security-opt no-new-privileges:true \
   --pids-limit 64 --memory 256m --cpus 1 \
@@ -87,7 +97,7 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 [[ "$ready" -eq 1 ]] || {
-  docker logs "$CONTAINER" >&2 || true
+  "${DOCKER[@]}" logs "$CONTAINER" >&2 || true
   echo "ERROR: Core did not become ready on host loopback." >&2
   exit 1
 }
@@ -95,13 +105,13 @@ done
 "$ADB_BIN" -s "$SERIAL" reverse tcp:8787 tcp:8787
 CREATED_REVERSE=1
 
-health="$(adb -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/health 2>/dev/null | tr -d '\r')"
+health="$("$ADB_BIN" -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/health 2>/dev/null | tr -d '\r')"
 printf '%s\n' "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' || {
   echo "ERROR: Android guest health check failed: $health" >&2
   exit 1
 }
 
-info="$(adb -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/v1/system/info 2>/dev/null | tr -d '\r')"
+info="$("$ADB_BIN" -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/v1/system/info 2>/dev/null | tr -d '\r')"
 printf '%s\n' "$info" | grep -q '"os_name"[[:space:]]*:[[:space:]]*"Vernux OS"' || {
   echo "ERROR: Android guest system identity check failed: $info" >&2
   exit 1
