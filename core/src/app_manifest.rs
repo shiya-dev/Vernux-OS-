@@ -3,6 +3,7 @@ use std::path::Path;
 
 /// Declarative application metadata. This type does not launch applications.
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct AppManifest {
     pub id: String,
     pub name: String,
@@ -81,6 +82,16 @@ mod tests {
         let manifest = AppManifest::parse(VALID).unwrap();
         assert_eq!(manifest.id, "org.vernux.settings");
         assert_eq!(manifest.args, ["--profile", "default"]);
+    }
+
+
+    #[test]
+    fn rejects_unknown_manifest_fields() {
+        let input = VALID.replace(
+            "\"args\":[\"--profile\",\"default\"]",
+            "\"args\":[\"--profile\",\"default\"],\"run_as_root\":true",
+        );
+        assert_eq!(AppManifest::parse(&input), Err(ManifestError::InvalidJson));
     }
 
     #[test]
