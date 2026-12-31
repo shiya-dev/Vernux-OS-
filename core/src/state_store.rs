@@ -32,7 +32,9 @@ impl Preferences {
             && self.locale.len() <= 35
             && self.locale.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
         if !valid_locale {
-            return Err(StateError::Invalid("locale must be a 1-35 character ASCII language tag"));
+            return Err(StateError::Invalid(
+                "locale must be a 1-35 character ASCII language tag",
+            ));
         }
         Ok(())
     }
@@ -136,7 +138,7 @@ impl StateStore {
                 if metadata.len() > MAX_STATE_BYTES {
                     return Err(StateError::Invalid("state file exceeds 64 KiB"));
                 }
-                let mut file = File::open(path)?;
+                let file = File::open(path)?;
                 let mut contents = String::with_capacity(metadata.len() as usize);
                 file.take(MAX_STATE_BYTES + 1).read_to_string(&mut contents)?;
                 if contents.len() as u64 > MAX_STATE_BYTES {
@@ -162,7 +164,9 @@ impl StateStore {
             return Err(StateError::Invalid("serialized state exceeds 64 KiB"));
         }
 
-        let temporary = self.directory.join(format!(".state.json.tmp-{}", std::process::id()));
+        let temporary = self
+            .directory
+            .join(format!(".state.json.tmp-{}", std::process::id()));
         let result = (|| -> Result<(), StateError> {
             let mut options = OpenOptions::new();
             options.write(true).create_new(true);
