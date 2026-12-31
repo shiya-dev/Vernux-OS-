@@ -90,6 +90,55 @@ mod tests {
         assert!(!result.version.is_empty());
     }
 
+
+    #[tokio::test]
+    async fn health_route_returns_json_and_security_headers() {
+        use axum::{body::to_bytes, http::Request};
+        use tower::ServiceExt;
+
+        let response = app()
+            .oneshot(
+                Request::builder()
+                    .uri("/health")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), axum::http::StatusCode::OK);
+        assert_eq!(
+            response.headers().get(header::CACHE_CONTROL).unwrap(),
+            "no-store"
+        );
+        assert_eq!(
+            response.headers().get("x-content-type-options").unwrap(),
+            "nosniff"
+        );
+
+        let body = to_bytes(response.into_body(), 4096).await.unwrap();
+        let result: Health = serde_json::from_slice(&body).unwrap();
+        assert_eq!(result.status, "ok");
+    }
+
+    #[tokio::test]
+    async fn unknown_routes_are_not_found() {
+        use axum::http::Request;
+        use tower::ServiceExt;
+
+        let response = app()
+            .oneshot(
+                Request::builder()
+                    .uri("/admin")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), axum::http::StatusCode::NOT_FOUND);
+    }
+
     #[tokio::test]
     async fn system_info_does_not_advertise_privileged_operations() {
         let Json(result) = system_info().await;
