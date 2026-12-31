@@ -60,7 +60,7 @@ CREATED_CONTAINER=0
 CREATED_REVERSE=0
 cleanup() {
   if [[ "$CREATED_REVERSE" -eq 1 ]]; then
-    adb -s "$SERIAL" reverse --remove tcp:8787 >/dev/null 2>&1 || true
+    "$ADB_BIN" -s "$SERIAL" reverse --remove tcp:8787 >/dev/null 2>&1 || true
   fi
   if [[ "$CREATED_CONTAINER" -eq 1 ]]; then
     docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
@@ -92,7 +92,7 @@ done
   exit 1
 }
 
-adb -s "$SERIAL" reverse tcp:8787 tcp:8787
+"$ADB_BIN" -s "$SERIAL" reverse tcp:8787 tcp:8787
 CREATED_REVERSE=1
 
 health="$(adb -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/health 2>/dev/null | tr -d '\r')"
