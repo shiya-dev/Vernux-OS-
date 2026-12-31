@@ -114,7 +114,7 @@ android_http_get() {
 }
 
 health="$(android_http_get /health)"
-printf '%s\\n' "$health" | grep -Eq 'HTTP/1\\.[01] 200' && printf '%s\\n' "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' || {
+printf '%s\n' "$health" | grep -Eq 'HTTP/1\.[01] 200' && printf '%s\n' "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' || {
   echo "ERROR: Android guest health check failed. Response: $health" >&2
   echo "The guest must provide Toybox nc for this non-installing probe." >&2
   exit 1
