@@ -56,7 +56,9 @@ impl IdentityFile {
         for account in &self.accounts {
             if !valid_user_id(&account.user_id)
                 || !names.insert(account.user_id.as_str())
-                || PasswordHash::new(&account.password_hash).is_err()
+                || account.password_hash.len() > 256
+                || !PasswordHash::new(&account.password_hash)
+                    .is_ok_and(|hash| hash.algorithm.as_str() == "argon2id")
             {
                 return Err(IdentityError::InvalidStore);
             }
