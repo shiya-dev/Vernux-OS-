@@ -3,8 +3,8 @@ pub mod app_manifest;
 use axum::{
     Json, Router,
     body::Body,
-    http::{Request, Response, header},
-    middleware::{self, Next},
+    http::{Response, header},
+    middleware,
     routing::get,
 };
 use serde::Serialize;
@@ -43,8 +43,7 @@ async fn system_info() -> Json<SystemInfo> {
     })
 }
 
-async fn security_headers(request: Request<Body>, next: Next) -> Response<Body> {
-    let mut response = next.run(request).await;
+async fn security_headers(mut response: Response<Body>) -> Response<Body> {
     let headers = response.headers_mut();
     headers.insert(
         header::CACHE_CONTROL,
