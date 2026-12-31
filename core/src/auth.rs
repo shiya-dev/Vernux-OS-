@@ -131,7 +131,10 @@ impl SessionManager {
     }
 
     pub fn active_sessions(&self) -> Result<usize, SessionError> {
-        let mut sessions = self.sessions.lock().map_err(|_| SessionError::Unavailable)?;
+        let mut sessions = self
+            .sessions
+            .lock()
+            .map_err(|_| SessionError::Unavailable)?;
         let now = Instant::now();
         sessions.retain(|_, session| session.expires_at > now);
         Ok(sessions.len())
