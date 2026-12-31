@@ -1,4 +1,5 @@
-pub mod app_manifest;\npub mod auth;
+pub mod app_manifest;
+pub mod auth;
 pub mod state_store;
 
 use axum::{
