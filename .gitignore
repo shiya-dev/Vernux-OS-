@@ -1,0 +1,10 @@
+/target/
+/build/
+/out/
+CMakeUserPresets.json
+*.user
+*.swp
+.DS_Store
+.env
+*.keystore
+*.jks
