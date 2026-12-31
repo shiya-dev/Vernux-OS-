@@ -39,11 +39,11 @@ See [Core API and trust boundaries](docs/CORE_API.md).
 
 On the prepared Linux x86_64 EC2 host with Docker installed:
 
-\`\`\`sh
+```sh
  git checkout implementation/bootstrap
  git pull --ff-only
  bash scripts/test-ec2.sh
-\`\`\`
+```
 
 This runs Core in a restricted, temporary container and checks its loopback API. See [EC2 testing](docs/EC2_TESTING.md). It does not modify Cuttlefish or Android.
 
