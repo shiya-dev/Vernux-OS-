@@ -4,6 +4,8 @@ pub mod state_store;
 
 use std::{sync::Arc, time::Duration};
 
+use auth::{AuthenticatedUser, SessionManager};
+
 use axum::{
     Json, Router,
     body::Body,
@@ -13,7 +15,6 @@ use axum::{
     response::IntoResponse,
     routing::get,
 };
-use auth::{AuthenticatedUser, SessionManager};
 use serde::Serialize;
 use state_store::SystemConfig;
 
