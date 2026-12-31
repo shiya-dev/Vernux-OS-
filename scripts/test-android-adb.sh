@@ -44,7 +44,7 @@ fi
 for cmd in docker curl grep tr seq sleep; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: missing required command: $cmd" >&2; exit 2; }
 done
-[[ "$("$ADB_BIN" -s "$SERIAL" get-state 2>/dev/null || true)" == "device" ]] || {
+[["$("$ADB_BIN" -s "$SERIAL" get-state 2>/dev/null || true)" == "device" ]] || {
   echo "ERROR: selected ADB serial is not in device state: $SERIAL" >&2
   exit 1
 }
@@ -55,7 +55,8 @@ if "$ADB_BIN" -s "$SERIAL" reverse --list | grep -Eq 'tcp:8787([[:space:]]|$)'; 
   exit 1
 fi
 
-CONTAINER="vernux-core-adb-${USER:-user}-$"
+# Include the current process ID so repeated or concurrent runs do not collide.
+CONTAINER="vernux-core-adb-${USER:-user}-$$"
 DOCKER=(docker)
 if ! docker info >/dev/null 2>&1; then
   if sudo -n docker info >/dev/null 2>&1; then
