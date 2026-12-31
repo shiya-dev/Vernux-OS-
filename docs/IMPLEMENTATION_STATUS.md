@@ -11,6 +11,7 @@ A component is not considered verified merely because its source file exists.
 - Read-only `GET /health`, `GET /v1/system/info`, and `GET /v1/system/config` endpoints.
 - Common response hardening headers and graceful Ctrl-C shutdown.
 - Versioned JSON state store for non-secret preferences, bounded to 64 KiB.
+- Internal in-memory session registry with 256-bit random bearer tokens, SHA-256 token-digest storage, expiry, capacity limits, validation, and revocation; no HTTP login or session route is exposed yet.
 - Owner-only state directory/file permissions on Unix and atomic same-directory writes.
 - Fail-closed handling for unsupported schemas, invalid state, symlinks, and oversized files.
 - Declarative application manifest parser with bounded fields and unit tests.
@@ -23,7 +24,7 @@ A component is not considered verified merely because its source file exists.
 
 ## Not implemented
 
-- Authentication, authorization, user/session identity, or secure token lifecycle.
+- User identity provider, authentication middleware, authorization policy, login/logout HTTP routes, and secure token delivery lifecycle.
 - HTTP mutation endpoints for system settings.
 - Service manager, dependency graph, crash supervision, or update manager.
 - App installation, signature verification, executable ownership validation,
