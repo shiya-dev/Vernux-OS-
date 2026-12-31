@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SERIAL=""
+CONFIRMED=0
+IMAGE="vernux-core-adb-test:local"
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  bash scripts/test-android-adb.sh --serial ADB_SERIAL --confirm [--image IMAGE]
+
+Starts a temporary restricted Vernux Core container on the EC2 host, creates
+one temporary ADB reverse mapping, checks the two read-only APIs from the
+selected Android guest, then removes only the resources it created.
+
+This does not install an APK or modify Android files, settings, or partitions.
+USAGE
+}
+
+while (($#)); do
+  case "$1" in
+    --serial) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; SERIAL="$2"; shift 2 ;;
+    --confirm) CONFIRMED=1; shift ;;
+    --image) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; IMAGE="$2"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+[[ -n "$SERIAL" ]] || { echo "ERROR: --serial is required; no device will be selected implicitly." >&2; exit 2; }
+[[ "$CONFIRMED" -eq 1 ]] || { echo "ERROR: pass --confirm after reviewing the documented temporary ADB reverse mapping." >&2; exit 2; }
+for cmd in adb docker curl grep; do
+  command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: missing required command: $cmd" >&2; exit 2; }
+done
+[[ "$(adb -s "$SERIAL" get-state 2>/dev/null || true)" == "device" ]] || {
+  echo "ERROR: selected ADB serial is not in device state: $SERIAL" >&2
+  exit 1
+}
+
+# Never overwrite a pre-existing mapping on the selected device.
+if adb -s "$SERIAL" reverse --list | grep -Eq 'tcp:8787([[:space:]]|$)'; then
+  echo "ERROR: tcp:8787 already has an ADB reverse mapping; refusing to change it." >&2
+  exit 1
+fi
+
+CONTAINER="vernux-core-adb-$USER-$$"
+CREATED_CONTAINER=0
+CREATED_REVERSE=0
+cleanup() {
+  if [[ "$CREATED_REVERSE" -eq 1 ]]; then
+    adb -s "$SERIAL" reverse --remove tcp:8787 >/dev/null 2>&1 || true
+  fi
+  if [[ "$CREATED_CONTAINER" -eq 1 ]]; then
+    docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT INT TERM
+
+docker build -t "$IMAGE" .
+docker run -d --name "$CONTAINER" --network host \
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  --pids-limit 64 --memory 256m --cpus 1 \
+  "$IMAGE" >/dev/null
+CREATED_CONTAINER=1
+
+ready=0
+for _ in $(seq 1 30); do
+  if curl --fail --silent http://127.0.0.1:8787/health >/dev/null; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+[[ "$ready" -eq 1 ]] || {
+  docker logs "$CONTAINER" >&2 || true
+  echo "ERROR: Core did not become ready on host loopback." >&2
+  exit 1
+}
+
+adb -s "$SERIAL" reverse tcp:8787 tcp:8787
+CREATED_REVERSE=1
+
+health="$(adb -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/health 2>/dev/null | tr -d '\r')"
+printf '%s\n' "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' || {
+  echo "ERROR: Android guest health check failed: $health" >&2
+  exit 1
+}
+
+info="$(adb -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/v1/system/info 2>/dev/null | tr -d '\r')"
+printf '%s\n' "$info" | grep -q '"os_name"[[:space:]]*:[[:space:]]*"Vernux OS"' || {
+  echo "ERROR: Android guest system identity check failed: $info" >&2
+  exit 1
+}
+printf '%s\n' "$info" | grep -q '"privileged_operations_enabled"[[:space:]]*:[[:space:]]*false' || {
+  echo "ERROR: Core did not report privileged operations disabled: $info" >&2
+  exit 1
+}
+
+echo "PASS: Android guest reached Vernux Core through the temporary ADB reverse mapping."
+echo "PASS: health and read-only system-info checks succeeded."
+echo "CLEANUP: the temporary reverse mapping and Core container will now be removed."
