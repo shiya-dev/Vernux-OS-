@@ -57,13 +57,8 @@ impl SessionManager {
         Self::with_capacity(lifetime, DEFAULT_MAX_SESSIONS)
     }
 
-    pub fn with_capacity(
-        lifetime: Duration,
-        max_sessions: usize,
-    ) -> Result<Self, SessionError> {
-        if lifetime < Duration::from_secs(1)
-            || lifetime > MAX_SESSION_LIFETIME
-            || max_sessions == 0
+    pub fn with_capacity(lifetime: Duration, max_sessions: usize) -> Result<Self, SessionError> {
+        if lifetime < Duration::from_secs(1) || lifetime > MAX_SESSION_LIFETIME || max_sessions == 0
         {
             return Err(SessionError::InvalidLifetime);
         }
@@ -86,7 +81,10 @@ impl SessionManager {
         let token = encode_hex(&random);
         let digest: [u8; 32] = Sha256::digest(random).into();
 
-        let mut sessions = self.sessions.lock().map_err(|_| SessionError::Unavailable)?;
+        let mut sessions = self
+            .sessions
+            .lock()
+            .map_err(|_| SessionError::Unavailable)?;
         let now = Instant::now();
         sessions.retain(|_, session| session.expires_at > now);
         if sessions.len() >= self.max_sessions {
@@ -205,16 +203,12 @@ mod tests {
         let manager = SessionManager::new(Duration::from_secs(60)).unwrap();
         assert_eq!(manager.validate("not-a-token"), None);
         assert!(!manager.revoke("not-a-token"));
-        assert_eq!(
-            manager.create("../admin"),
-            Err(SessionError::InvalidUserId)
-        );
+        assert_eq!(manager.create("../admin"), Err(SessionError::InvalidUserId));
     }
 
     #[test]
     fn enforces_session_capacity_and_expires_sessions() {
-        let manager =
-            SessionManager::with_capacity(Duration::from_secs(1), 1).unwrap();
+        let manager = SessionManager::with_capacity(Duration::from_secs(1), 1).unwrap();
         let token = manager.create("user-a").unwrap();
         assert_eq!(manager.create("user-b"), Err(SessionError::CapacityReached));
         assert_eq!(manager.active_sessions().unwrap(), 1);
