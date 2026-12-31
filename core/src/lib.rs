@@ -1,3 +1,5 @@
+pub mod app_manifest;
+
 use axum::{
     Json, Router,
     body::Body,
