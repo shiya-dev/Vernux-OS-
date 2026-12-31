@@ -6,12 +6,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Network)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
 qt_add_executable(vernux-shell
     src/main.cpp
+    src/CoreStatus.cpp
+    src/CoreStatus.h
 )
 
 qt_add_qml_module(vernux-shell
@@ -21,4 +23,4 @@ qt_add_qml_module(vernux-shell
         qml/Main.qml
 )
 
-target_link_libraries(vernux-shell PRIVATE Qt6::Quick)
+target_link_libraries(vernux-shell PRIVATE Qt6::Quick Qt6::Network)
