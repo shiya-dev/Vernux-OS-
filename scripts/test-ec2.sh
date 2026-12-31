@@ -15,6 +15,7 @@ command -v docker >/dev/null || { echo "Docker is required." >&2; exit 2; }
 sudo docker build --pull -f "$ROOT/Dockerfile" -t "$IMAGE" "$ROOT"
 
 sudo docker run -d --name "$NAME" --network host \
+  --env VERNUX_STATE_DIR=/tmp/vernux \
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
   --cap-drop ALL --security-opt no-new-privileges:true \
   --pids-limit 64 --memory 256m --cpus 1 \
