@@ -1,36 +1,42 @@
 # Vernux OS
 
-Vernux OS is a proposed Linux-based mobile operating system targeting Android phone hardware.
+Vernux is an independent Linux-based mobile operating system project.
 
-## Project direction
+## Approved architecture
 
-- **Kernel and low-level hardware integration:** Linux kernel and C.
-- **Vernux Core and system services:** Rust.
-- **Mobile graphical shell:** C++ with Qt/QML.
-- **Application ecosystem:** Linux applications, Android compatibility, and web applications.
+- **Linux kernel and hardware integration:** C and the Linux kernel.
+- **Vernux Core:** Rust system services.
+- **Mobile shell:** C++ and Qt/QML.
+- **Applications:** native Linux apps, Android compatibility, and web apps as separate execution environments.
+- **RUSSER:** a separate browser-engine project; integration must use a stable application/browser API.
 
-The first reference device is the **Infinix X6532**. Its exact hardware identity, firmware, boot chain, kernel support, and recovery path must be verified before any device modification.
+## Current implementation status
 
-**RUSSER is a separate general-purpose web-engine project.** It is not part of Vernux Core; any future integration should use a documented browser/application interface.
+This repository is under active implementation. The Rust Core and Qt/QML shell are early development foundations, not a complete or bootable operating system. They do not establish Infinix X6532 hardware support.
 
-## Engineering status
+## Build the development components
 
-This repository currently establishes the project documentation baseline. The architecture and roadmap are planning decisions, not evidence of a working or bootable operating system. Device-specific details remain unverified until backed by reproducible evidence.
+### Rust Core
 
-## Start here
+```sh
+cd core
+cargo test
+cargo run
+```
 
-Read the [Vernux OS Engineering Handoff](docs/VERNUX_OS_ENGINEERING_HANDOFF.md) for:
+The current service listens only on loopback at `127.0.0.1:8787`.
 
-- Product definition and approved architecture.
-- Hardware feasibility investigation for the Infinix X6532.
-- Boot, kernel, core services, shell, and application-layer design.
-- Security, updates, recovery, and testing requirements.
-- Milestones, open questions, and the first technical-audit assignment.
+### Qt/QML shell
 
-## Safety rule
+Requires Qt 6.5+, CMake 3.21+, and a C++17 compiler.
 
-Do not unlock, erase, repartition, patch, or flash the reference phone during initial discovery. Establish exact device identity, matching firmware, boot-chain constraints, and a credible recovery path first.
+```sh
+cmake -S shell -B build/shell
+cmake --build build/shell
+```
 
-## Contribution approach
+## Hardware safety
 
-Start with evidence collection and repository audit. Label findings as **VERIFIED**, **UNVERIFIED**, **ASSUMED**, **BLOCKED**, or **NOT APPLICABLE**. Significant architecture changes should be recorded as Architecture Decision Records under `docs/decisions/`.
+The initial reference device is Infinix X6532. Do not unlock, erase, repartition, patch, or flash it until exact hardware identity, matching firmware, boot-chain constraints, and a credible recovery path are verified.
+
+See [Engineering Handoff](docs/VERNUX_OS_ENGINEERING_HANDOFF.md) for the architecture, feasibility gates, and roadmap.
