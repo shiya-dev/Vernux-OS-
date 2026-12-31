@@ -56,7 +56,19 @@ only SHA-256 digests are retained by the session registry.
 Session creation remains an internal library operation. The executable does not
 yet expose login, logout, enrollment, or token issuance, so no external client can
 currently obtain a session through the HTTP API. Sessions are in-memory and are
-lost on restart. There is no persistent identity provider or account database.
+lost on restart. The Core now opens a persistent local identity store at `accounts.json` in the
+same state directory. Account records use Argon2id password hashes with random
+salts; plaintext passwords are not stored. The file is bounded to 256 KiB and
+uses owner-only permissions and atomic replacement on Unix.
+
+The identity library currently supports local enrollment and password
+verification, but enrollment is not exposed over HTTP or through a CLI. Any
+future caller must enforce owner-controlled first-account bootstrap or an
+owner-issued invitation before calling enrollment. A future login handler must
+also use a uniform failure response, perform a dummy password verification for
+unknown users, rate-limit attempts, and issue bearer tokens only after
+successful verification. No login, enrollment, or token-issuance route exists
+yet.
 
 No HTTP write endpoint exists. Authentication here is a foundational boundary,
 not a complete identity or authorization system. State mutation remains disabled
