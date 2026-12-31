@@ -106,13 +106,13 @@ done
 "$ADB_BIN" -s "$SERIAL" reverse tcp:8787 tcp:8787
 CREATED_REVERSE=1
 
-health="$("$ADB_BIN" -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/health 2>/dev/null | tr -d '\r')"
+health="$(("$ADB_BIN" -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/health 2>&1 || true) | tr -d '\r')"
 printf '%s\n' "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' || {
   echo "ERROR: Android guest health check failed: $health" >&2
   exit 1
 }
 
-info="$("$ADB_BIN" -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/v1/system/info 2>/dev/null | tr -d '\r')"
+info="$(("$ADB_BIN" -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/v1/system/info 2>&1 || true) | tr -d '\r')"
 printf '%s\n' "$info" | grep -q '"os_name"[[:space:]]*:[[:space:]]*"Vernux OS"' || {
   echo "ERROR: Android guest system identity check failed: $info" >&2
   exit 1
