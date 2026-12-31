@@ -1,3 +1,4 @@
+use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::{
     collections::HashMap,
@@ -10,7 +11,7 @@ const TOKEN_HEX_LEN: usize = TOKEN_BYTES * 2;
 const DEFAULT_MAX_SESSIONS: usize = 1024;
 const MAX_SESSION_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct AuthenticatedUser {
     pub user_id: String,
 }

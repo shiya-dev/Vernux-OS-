@@ -5,18 +5,20 @@ and must not be exposed beyond loopback until authentication and authorization
 are implemented and reviewed.
 
 All responses include `Cache-Control: no-store` and baseline browser security
-headers. The current API is read-only.
+headers. System configuration remains read-only.
 
-## GET /health
+## Public endpoints
+
+### GET /health
 
 Returns service name, version, and health status.
 
-## GET /v1/system/info
+### GET /v1/system/info
 
 Returns the OS identity, Core/API versions, development phase, and whether
 privileged operations are enabled. Privileged operations remain disabled.
 
-## GET /v1/system/config
+### GET /v1/system/config
 
 Returns the persisted, non-secret system preferences:
 
@@ -37,13 +39,27 @@ Unknown schema versions, unknown JSON fields, invalid values, symlink/non-file
 state paths, and oversized files fail closed; the Core does not silently reset
 or overwrite unrecognized user state.
 
-The Core now contains an internal in-memory session registry. It issues 256-bit
-random bearer tokens, stores only SHA-256 token digests, enforces bounded session
-lifetimes and capacity, and supports validation and revocation. Session creation
-is currently an internal library operation; no login, logout, or bearer-authenticated
-HTTP route is exposed.
+## Protected endpoint
 
-There is intentionally no HTTP write endpoint yet. State mutation will remain
-unavailable until an identity provider, authentication middleware, authorization,
-request validation, rate limiting, and concurrency-safe persistence are implemented
-and reviewed. The API remains loopback-only.
+### GET /v1/session/whoami
+
+Requires exactly one `Authorization` header in the form
+`Bearer <token>`. The token must be a valid, unexpired session in the in-memory
+registry. A successful response returns the authenticated `user_id`. Missing,
+malformed, duplicate, expired, and revoked credentials receive HTTP 401 with a
+Bearer `WWW-Authenticate` challenge.
+
+The middleware stores no token in request context; it passes only the resolved
+authenticated user identity to the handler. Tokens are 256-bit random values;
+only SHA-256 digests are retained by the session registry.
+
+Session creation remains an internal library operation. The executable does not
+yet expose login, logout, enrollment, or token issuance, so no external client can
+currently obtain a session through the HTTP API. Sessions are in-memory and are
+lost on restart. There is no persistent identity provider or account database.
+
+No HTTP write endpoint exists. Authentication here is a foundational boundary,
+not a complete identity or authorization system. State mutation remains disabled
+until identity enrollment, secure token delivery, authorization policy, request
+validation, rate limiting, concurrency-safe persistence, and security review are
+implemented. The API remains loopback-only.

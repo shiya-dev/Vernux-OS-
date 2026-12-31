@@ -11,7 +11,8 @@ A component is not considered verified merely because its source file exists.
 - Read-only `GET /health`, `GET /v1/system/info`, and `GET /v1/system/config` endpoints.
 - Common response hardening headers and graceful Ctrl-C shutdown.
 - Versioned JSON state store for non-secret preferences, bounded to 64 KiB.
-- Internal in-memory session registry with 256-bit random bearer tokens, SHA-256 token-digest storage, expiry, capacity limits, validation, and revocation; no HTTP login or session route is exposed yet.
+- Internal in-memory session registry with 256-bit random bearer tokens, SHA-256 token-digest storage, expiry, capacity limits, validation, and revocation.
+- Bearer authentication middleware protecting `GET /v1/session/whoami`; rejects missing, malformed, duplicate, expired, and revoked credentials, and exposes only the authenticated user ID to the handler.
 - Owner-only state directory/file permissions on Unix and atomic same-directory writes.
 - Fail-closed handling for unsupported schemas, invalid state, symlinks, and oversized files.
 - Declarative application manifest parser with bounded fields and unit tests.
@@ -24,7 +25,8 @@ A component is not considered verified merely because its source file exists.
 
 ## Not implemented
 
-- User identity provider, authentication middleware, authorization policy, login/logout HTTP routes, and secure token delivery lifecycle.
+- User identity provider, enrollment/login/logout HTTP routes, secure token delivery lifecycle, and a complete authorization policy.
+- Session issuance is internal only; the executable currently has no public mechanism for creating a session.
 - HTTP mutation endpoints for system settings.
 - Service manager, dependency graph, crash supervision, or update manager.
 - App installation, signature verification, executable ownership validation,
@@ -40,7 +42,7 @@ A component is not considered verified merely because its source file exists.
 
 | Area | Evidence | State |
 |---|---|---|
-| Rust formatting/tests/Clippy | Manual EC2 Docker run after commit `ad89237377155ececc2f015b52b57d9c84dca36c` | Passed: `cargo fmt --check`, 17 tests, and Clippy with `-D warnings` |
+| Rust formatting/tests/Clippy | Manual EC2 Docker run after commit `ad89237377155ececc2f015b52b57d9c84dca36c` | Passed: `cargo fmt --check`, 17 tests, and Clippy with `-D warnings`; middleware changes pending verification |
 | Qt/C++ compilation and QML startup | CI run 52905067523 (prior revision) | Passed on prior revision |
 | EC2 container smoke test | Manual EC2 run after commit `03697ecc08b4761722ae51ec2fd53c3a4f35c81b` | Passed: health and system-info endpoints; loopback listener; no capabilities; read-only root filesystem |
 | Cuttlefish TCP reverse transport | Guest connected to host listener; payload was empty | Partially verified; HTTP integration unresolved |

@@ -1,4 +1,6 @@
-use std::{env, io, path::PathBuf};
+use std::{env, io, path::PathBuf, sync::Arc, time::Duration};
+
+use vernux_core::auth::SessionManager;
 
 fn state_directory() -> io::Result<PathBuf> {
     if let Some(path) = env::var_os("VERNUX_STATE_DIR") {
@@ -21,11 +23,14 @@ fn state_directory() -> io::Result<PathBuf> {
 
 #[tokio::main]
 async fn main() -> io::Result<()> {
-    // The development API is deliberately loopback-only. Do not expose it on
-    // a network interface until authentication and authorization are shipped.
+    // The development API is deliberately loopback-only. The session registry
+    // is internal; no public login or token-issuance endpoint exists.
     let config = vernux_core::state_store::StateStore::open(state_directory()?)
         .and_then(|store| store.load_or_initialize())
         .map_err(io::Error::other)?;
+    let sessions = Arc::new(
+        SessionManager::new(Duration::from_secs(60 * 60)).map_err(io::Error::other)?,
+    );
 
     let address = std::net::SocketAddr::from(([127, 0, 0, 1], 8787));
     let listener = tokio::net::TcpListener::bind(address).await?;
@@ -34,7 +39,7 @@ async fn main() -> io::Result<()> {
         config.revision
     );
 
-    axum::serve(listener, vernux_core::app(config))
+    axum::serve(listener, vernux_core::app(config, sessions))
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;
         })
