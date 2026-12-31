@@ -40,7 +40,8 @@ A component is not considered verified merely because its source file exists.
 | Rust Clippy | GitHub Actions run 52905067523 | Passed |
 | Qt/C++ compilation | GitHub Actions run 52905067523 | Passed |
 | QML startup | GitHub Actions run 52905067523 | Passed |
-| EC2 container smoke test | GitHub Actions run 52905090334 | Passed; host EC2 run still pending |\n| Cuttlefish runtime | Not run | Not tested |
+| EC2 container smoke test | GitHub Actions run 52905090334 | Passed; host EC2 run still pending |
+| Cuttlefish runtime | Not run | Not tested |
 | ARM32 build | Not configured | Not tested |
 | X6532 hardware/recovery | No validated evidence | Blocked |
 
