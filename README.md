@@ -12,7 +12,9 @@ Vernux is an independent Linux-based mobile operating system project.
 
 ## Current implementation status
 
-This repository is under active implementation. The Rust Core and Qt/QML shell are early development foundations, not a complete or bootable operating system. They do not establish Infinix X6532 hardware support.
+This branch contains an early, non-privileged Core service and a Qt/QML shell bootstrap. The Core now has a versioned read-only system-information endpoint, response security headers, and strict declarative application-manifest validation. The manifest validator is not an app launcher or sandbox.
+
+**This is not yet a complete, installable, or bootable OS.** Authentication, authorization, persistent system configuration, service supervision, package installation/signature verification, per-app isolation, Android runtime integration, compositor/session management, root filesystem construction, and device-specific kernel/driver support remain unfinished. CI must pass before the current code is considered build-verified.
 
 ## Build the development components
 
@@ -20,11 +22,18 @@ This repository is under active implementation. The Rust Core and Qt/QML shell a
 
 ```sh
 cd core
+cargo fmt --check
+cargo clippy --all-targets --all-features -- -D warnings
 cargo test
 cargo run
 ```
 
-The current service listens only on loopback at `127.0.0.1:8787`.
+The development API listens only on loopback at `127.0.0.1:8787`.
+
+- `GET /health`
+- `GET /v1/system/info`
+
+See [Core API and trust boundaries](docs/CORE_API.md).
 
 ### Qt/QML shell
 
@@ -37,6 +46,6 @@ cmake --build build/shell
 
 ## Hardware safety
 
-The initial reference device is Infinix X6532. Do not unlock, erase, repartition, patch, or flash it until exact hardware identity, matching firmware, boot-chain constraints, and a credible recovery path are verified.
+The initial reference device is Infinix X6532. Do not unlock, erase, repartition, patch, or flash it until exact hardware identity, matching firmware, boot-chain constraints, and a credible recovery path are verified. An x86_64 Cuttlefish test device cannot prove MT6768/ARM32 hardware compatibility.
 
 See [Engineering Handoff](docs/VERNUX_OS_ENGINEERING_HANDOFF.md) for the architecture, feasibility gates, and roadmap.
