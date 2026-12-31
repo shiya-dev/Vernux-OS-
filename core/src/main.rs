@@ -28,9 +28,8 @@ async fn main() -> io::Result<()> {
     let config = vernux_core::state_store::StateStore::open(state_directory()?)
         .and_then(|store| store.load_or_initialize())
         .map_err(io::Error::other)?;
-    let sessions = Arc::new(
-        SessionManager::new(Duration::from_secs(60 * 60)).map_err(io::Error::other)?,
-    );
+    let sessions =
+        Arc::new(SessionManager::new(Duration::from_secs(60 * 60)).map_err(io::Error::other)?);
 
     let address = std::net::SocketAddr::from(([127, 0, 0, 1], 8787));
     let listener = tokio::net::TcpListener::bind(address).await?;
