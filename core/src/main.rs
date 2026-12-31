@@ -1,6 +1,6 @@
 use std::{env, io, path::PathBuf, sync::Arc, time::Duration};
 
-use vernux_core::auth::SessionManager;
+use vernux_core::{auth::SessionManager, identity::IdentityStore};
 
 fn state_directory() -> io::Result<PathBuf> {
     if let Some(path) = env::var_os("VERNUX_STATE_DIR") {
@@ -25,9 +25,11 @@ fn state_directory() -> io::Result<PathBuf> {
 async fn main() -> io::Result<()> {
     // The development API is deliberately loopback-only. The session registry
     // is internal; no public login or token-issuance endpoint exists.
-    let config = vernux_core::state_store::StateStore::open(state_directory()?)
+    let state_dir = state_directory()?;
+    let config = vernux_core::state_store::StateStore::open(&state_dir)
         .and_then(|store| store.load_or_initialize())
         .map_err(io::Error::other)?;
+    let _identities = IdentityStore::open(&state_dir).map_err(io::Error::other)?;
     let sessions =
         Arc::new(SessionManager::new(Duration::from_secs(60 * 60)).map_err(io::Error::other)?);
 
