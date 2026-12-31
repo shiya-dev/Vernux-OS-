@@ -47,6 +47,16 @@ On the prepared Linux x86_64 EC2 host with Docker installed:
 
 This runs Core in a restricted, temporary container and checks its loopback API. See [EC2 testing](docs/EC2_TESTING.md). It does not modify Cuttlefish or Android.
 
+### Android guest integration test (opt-in)
+
+After reviewing the exact ADB target with `adb devices -l`, run:
+
+```sh
+bash scripts/test-android-adb.sh --serial YOUR_ADB_SERIAL --confirm
+```
+
+It starts a restricted temporary Core container, creates one temporary ADB reverse mapping, checks the read-only API from the selected guest, and cleans up both resources. It does not install an APK or modify the Android guest. See [Android ADB testing](docs/ANDROID_ADB_TESTING.md).
+
 ### Qt/QML shell
 
 Requires Qt 6.5+, CMake 3.21+, and a C++17 compiler.
