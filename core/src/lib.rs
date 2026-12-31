@@ -1,13 +1,16 @@
 pub mod app_manifest;
+pub mod state_store;
 
 use axum::{
     Json, Router,
     body::Body,
+    extract::State,
     http::{Response, header},
     middleware,
     routing::get,
 };
 use serde::Serialize;
+use state_store::SystemConfig;
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
 pub struct Health {
@@ -43,6 +46,10 @@ async fn system_info() -> Json<SystemInfo> {
     })
 }
 
+async fn system_config(State(config): State<SystemConfig>) -> Json<SystemConfig> {
+    Json(config)
+}
+
 async fn security_headers(mut response: Response<Body>) -> Response<Body> {
     let headers = response.headers_mut();
     headers.insert(
@@ -71,10 +78,12 @@ async fn security_headers(mut response: Response<Body>) -> Response<Body> {
     response
 }
 
-pub fn app() -> Router {
+pub fn app(config: SystemConfig) -> Router {
     Router::new()
         .route("/health", get(health))
         .route("/v1/system/info", get(system_info))
+        .route("/v1/system/config", get(system_config))
+        .with_state(config)
         .layer(middleware::map_response(security_headers))
 }
 
@@ -95,7 +104,7 @@ mod tests {
         use axum::{body::to_bytes, http::Request};
         use tower::ServiceExt;
 
-        let response = app()
+        let response = app(SystemConfig::default())
             .oneshot(
                 Request::builder()
                     .uri("/health")
@@ -122,11 +131,37 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn config_route_returns_persisted_read_only_preferences() {
+        use axum::{body::to_bytes, http::Request};
+        use tower::ServiceExt;
+
+        let mut config = SystemConfig::default();
+        config.revision = 4;
+        config.preferences.theme = state_store::Theme::Dark;
+        let response = app(config)
+            .oneshot(
+                Request::builder()
+                    .uri("/v1/system/config")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), axum::http::StatusCode::OK);
+        let body = to_bytes(response.into_body(), 4096).await.unwrap();
+        let result: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(result["schema_version"], 1);
+        assert_eq!(result["revision"], 4);
+        assert_eq!(result["preferences"]["theme"], "dark");
+    }
+
+    #[tokio::test]
     async fn unknown_routes_are_not_found() {
         use axum::http::Request;
         use tower::ServiceExt;
 
-        let response = app()
+        let response = app(SystemConfig::default())
             .oneshot(
                 Request::builder()
                     .uri("/admin")

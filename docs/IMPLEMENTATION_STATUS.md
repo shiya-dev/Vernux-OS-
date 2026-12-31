@@ -8,8 +8,11 @@ A component is not considered verified merely because its source file exists.
 ## Implemented on `implementation/bootstrap`
 
 - Rust Core executable with a loopback-only HTTP listener.
-- Read-only `GET /health` and `GET /v1/system/info` endpoints.
+- Read-only `GET /health`, `GET /v1/system/info`, and `GET /v1/system/config` endpoints.
 - Common response hardening headers and graceful Ctrl-C shutdown.
+- Versioned JSON state store for non-secret preferences, bounded to 64 KiB.
+- Owner-only state directory/file permissions on Unix and atomic same-directory writes.
+- Fail-closed handling for unsupported schemas, invalid state, symlinks, and oversized files.
 - Declarative application manifest parser with bounded fields and unit tests.
 - JSON Schema for manifest version 1.
 - Qt/QML shell bootstrap with an asynchronous Core status client.
@@ -18,12 +21,10 @@ A component is not considered verified merely because its source file exists.
 - CI jobs for Rust formatting/tests/Clippy, Qt/CMake compilation plus QML startup smoke test, and shell syntax validation for test harnesses.
 - Opt-in Android guest ADB integration harness with explicit device selection and temporary resource cleanup.
 
-- Android guest API reachability harness prepared; it has not yet been run against Cuttlefish.
-
 ## Not implemented
 
 - Authentication, authorization, user/session identity, or secure token lifecycle.
-- Persistent settings/state database and atomic state migration.
+- HTTP mutation endpoints for system settings.
 - Service manager, dependency graph, crash supervision, or update manager.
 - App installation, signature verification, executable ownership validation,
   sandboxing, per-app users, namespaces, seccomp, or resource quotas.
@@ -38,14 +39,11 @@ A component is not considered verified merely because its source file exists.
 
 | Area | Evidence | State |
 |---|---|---|
-| Rust formatting | GitHub Actions run 52905067523 | Passed |
-| Rust unit/integration tests | GitHub Actions runs 52905067523 and 52905090334 | Passed |
-| Rust Clippy | GitHub Actions run 52905067523 | Passed |
-| Qt/C++ compilation | GitHub Actions run 52905067523 | Passed |
-| QML startup | GitHub Actions run 52905067523 | Passed |
-| EC2 container smoke test | GitHub Actions run 52905090334 | Passed; host EC2 run still pending |
-| Cuttlefish runtime | Not run | Not tested |
-| Android ADB guest API harness | Source prepared; no guest run | Not tested |
+| Rust formatting/tests/Clippy | CI runs 52905067523 and 52905090334 (prior revision) | Passed on prior revision; new state-store tests pending CI |
+| Qt/C++ compilation and QML startup | CI run 52905067523 (prior revision) | Passed on prior revision |
+| EC2 container smoke test | CI run 52905090334 (prior revision) | Passed on prior revision; host EC2 run still pending |
+| Cuttlefish TCP reverse transport | Guest connected to host listener; payload was empty | Partially verified; HTTP integration unresolved |
+| Android guest API harness | Source prepared; full API request not yet verified | Pending |
 | ARM32 build | Not configured | Not tested |
 | X6532 hardware/recovery | No validated evidence | Blocked |
 

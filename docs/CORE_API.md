@@ -1,74 +1,40 @@
-# Vernux Core development API
+# Vernux Core API
 
-**Status:** experimental, loopback-only, non-privileged.
+The development API binds only to `127.0.0.1:8787`. It is not a network service
+and must not be exposed beyond loopback until authentication and authorization
+are implemented and reviewed.
 
-## Listener
+All responses include `Cache-Control: no-store` and baseline browser security
+headers. The current API is read-only.
 
-The development binary binds to `127.0.0.1:8787` only. Do not change this to
-`0.0.0.0` or expose it through a reverse proxy. Authentication and
-authorization are not implemented yet.
+## GET /health
 
-## Endpoints
+Returns service name, version, and health status.
 
-### `GET /health`
+## GET /v1/system/info
 
-Returns a small health document:
+Returns the OS identity, Core/API versions, development phase, and whether
+privileged operations are enabled. Privileged operations remain disabled.
 
-```json
-{
-  "name": "Vernux Core",
-  "version": "0.1.0",
-  "status": "ok"
-}
-```
+## GET /v1/system/config
 
-### `GET /v1/system/info`
+Returns the persisted, non-secret system preferences:
 
-Returns build and capability metadata. The response explicitly reports
-`privileged_operations_enabled: false`. It does not expose host secrets,
-filesystem paths, process data, or hardware identifiers.
+- `schema_version`: configuration format version (currently 1).
+- `revision`: monotonically managed state revision.
+- `preferences.theme`: `system`, `light`, or `dark`.
+- `preferences.locale`: bounded ASCII language tag.
+- `preferences.reduce_motion`: user interface motion preference.
 
-## Response protections
+The Core loads this file at startup from `VERNUX_STATE_DIR`, then
+`$XDG_STATE_HOME/vernux`, then `$HOME/.local/state/vernux`. The directory is
+created with owner-only permissions on Unix. The state file is bounded to 64
+KiB and writes use a same-directory temporary file, file sync, and atomic rename.
 
-All responses currently include:
+Unknown schema versions, unknown JSON fields, invalid values, symlink/non-file
+state paths, and oversized files fail closed; the Core does not silently reset
+or overwrite unrecognized user state.
 
-- `Cache-Control: no-store`
-- `X-Content-Type-Options: nosniff`
-- `X-Frame-Options: DENY`
-- `Referrer-Policy: no-referrer`
-- `Cross-Origin-Resource-Policy: same-origin`
-- A restrictive `Content-Security-Policy`
-
-These headers are defense-in-depth, not a replacement for authentication.
-
-## Application manifests
-
-The Core library exposes a parser and validator for declarative application
-metadata. It validates identifier syntax, display metadata, absolute
-executable paths, and bounded argument lists. Arguments remain a vector;
-they are never interpreted as a shell command.
-
-**Important:** validation is not execution authorization. There is no app
-launcher, sandbox, signature verifier, package installer, or per-app identity
-in this version. Do not treat a valid manifest as trusted software.
-
-## Development checks
-
-From `core/`:
-
-```sh
-cargo fmt --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test
-cargo run
-```
-
-In another terminal:
-
-```sh
-curl --fail --silent http://127.0.0.1:8787/health
-curl --fail --silent http://127.0.0.1:8787/v1/system/info
-```
-
-The CI workflow runs formatting, Clippy, and tests on Linux. A green CI run
-must be observed before calling this component verified.
+There is intentionally no HTTP write endpoint yet. State mutation will remain
+unavailable until authentication, authorization, validation, and concurrency
+semantics are implemented.
