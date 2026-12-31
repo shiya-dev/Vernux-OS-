@@ -90,7 +90,6 @@ mod tests {
         assert!(!result.version.is_empty());
     }
 
-
     #[tokio::test]
     async fn health_route_returns_json_and_security_headers() {
         use axum::{body::to_bytes, http::Request};
