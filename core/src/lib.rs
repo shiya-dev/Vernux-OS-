@@ -2,7 +2,7 @@ pub mod app_manifest;
 pub mod auth;
 pub mod state_store;
 
-use std::{sync::Arc, time::Duration};
+use std::sync::Arc;
 
 use auth::{AuthenticatedUser, SessionManager};
 
