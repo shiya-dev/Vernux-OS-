@@ -25,8 +25,7 @@ pub enum ManifestError {
 
 impl AppManifest {
     pub fn parse(input: &str) -> Result<Self, ManifestError> {
-        let manifest: Self =
-            serde_json::from_str(input).map_err(|_| ManifestError::InvalidJson)?;
+        let manifest: Self = serde_json::from_str(input).map_err(|_| ManifestError::InvalidJson)?;
         manifest.validate()?;
         Ok(manifest)
     }
@@ -34,19 +33,17 @@ impl AppManifest {
     pub fn validate(&self) -> Result<(), ManifestError> {
         let id_ok = !self.id.is_empty()
             && self.id.len() <= 64
-            && self.id.bytes().all(|b| {
-                b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'.'
-            });
+            && self
+                .id
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'.');
         if !id_ok {
             return Err(ManifestError::InvalidId);
         }
         if self.name.trim().is_empty() || self.name.len() > 80 || self.name.contains('\0') {
             return Err(ManifestError::InvalidName);
         }
-        if self.version.trim().is_empty()
-            || self.version.len() > 32
-            || self.version.contains('\0')
-        {
+        if self.version.trim().is_empty() || self.version.len() > 32 || self.version.contains('\0') {
             return Err(ManifestError::InvalidVersion);
         }
         if !Path::new(&self.executable).is_absolute() || self.executable.contains('\0') {
@@ -55,7 +52,11 @@ impl AppManifest {
         if self.args.len() > 64 {
             return Err(ManifestError::TooManyArguments);
         }
-        if self.args.iter().any(|arg| arg.len() > 4096 || arg.contains('\0')) {
+        if self
+            .args
+            .iter()
+            .any(|arg| arg.len() > 4096 || arg.contains('\0'))
+        {
             return Err(ManifestError::InvalidArgument);
         }
         Ok(())
