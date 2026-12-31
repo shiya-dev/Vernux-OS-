@@ -106,13 +106,21 @@ done
 "$ADB_BIN" -s "$SERIAL" reverse tcp:8787 tcp:8787
 CREATED_REVERSE=1
 
-health="$("$ADB_BIN" -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/health 2>&1 || true) | tr -d '\r')"
-printf '%s\n' "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' || {
-  echo "ERROR: Android guest health check failed: $health" >&2
+android_http_get() {
+  local path="$1"
+  {
+    "$ADB_BIN" -s "$SERIAL" shell "printf 'GET $path HTTP/1.0\\r\\nHost: 127.0.0.1\\r\\n\\r\\n' | toybox nc -w 5 127.0.0.1 8787" 2>&1 || true
+  } | tr -d '\r'
+}
+
+health="$(android_http_get /health)"
+printf '%s\\n' "$health" | grep -Eq 'HTTP/1\\.[01] 200' && printf '%s\\n' "$health" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' || {
+  echo "ERROR: Android guest health check failed. Response: $health" >&2
+  echo "The guest must provide Toybox nc for this non-installing probe." >&2
   exit 1
 }
 
-info="$("$ADB_BIN" -s "$SERIAL" shell toybox wget -qO- http://127.0.0.1:8787/v1/system/info 2>&1 || true) | tr -d '\r')"
+info="$(android_http_get /v1/system/info)"
 printf '%s\n' "$info" | grep -q '"os_name"[[:space:]]*:[[:space:]]*"Vernux OS"' || {
   echo "ERROR: Android guest system identity check failed: $info" >&2
   exit 1
