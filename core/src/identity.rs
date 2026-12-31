@@ -88,7 +88,9 @@ impl std::fmt::Display for IdentityError {
             Self::Json(error) => return write!(f, "invalid identity store JSON: {error}"),
             Self::UnsupportedVersion => "unsupported identity store schema",
             Self::InvalidStore => "identity store is invalid",
-            Self::InvalidUserId => "user id must be 3-32 lowercase ASCII letters, digits, '_' or '-'",
+            Self::InvalidUserId => {
+                "user id must be 3-32 lowercase ASCII letters, digits, '_' or '-'"
+            },
             Self::InvalidPassword => "password must be 12-128 bytes",
             Self::AlreadyExists => "user id already exists",
             Self::CapacityReached => "identity store capacity reached",
@@ -156,7 +158,11 @@ impl IdentityStore {
             .to_string();
 
         let mut data = self.data.lock().map_err(|_| IdentityError::Unavailable)?;
-        if data.accounts.iter().any(|account| account.user_id == user_id) {
+        if data
+            .accounts
+            .iter()
+            .any(|account| account.user_id == user_id)
+        {
             return Err(IdentityError::AlreadyExists);
         }
         if data.accounts.len() >= MAX_ACCOUNTS {
@@ -182,7 +188,10 @@ impl IdentityStore {
         }
 
         let data = self.data.lock().ok()?;
-        let account = data.accounts.iter().find(|account| account.user_id == user_id)?;
+        let account = data
+            .accounts
+            .iter()
+            .find(|account| account.user_id == user_id)?;
         let parsed = PasswordHash::new(&account.password_hash).ok()?;
         Argon2::default()
             .verify_password(password.as_bytes(), &parsed)
@@ -270,9 +279,9 @@ impl IdentityStore {
 
 fn valid_user_id(value: &str) -> bool {
     (3..=32).contains(&value.len())
-        && value
-            .bytes()
-            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || matches!(byte, b'_' | b'-'))
+        && value.bytes().all(|byte| {
+            byte.is_ascii_lowercase() || byte.is_ascii_digit() || matches!(byte, b'_' | b'-')
+        })
 }
 
 fn random_salt() -> Result<SaltString, IdentityError> {
@@ -310,7 +319,9 @@ mod tests {
     fn enrolls_verifies_and_persists_account() {
         let directory = TestDirectory::new();
         let store = IdentityStore::open(&directory.0).unwrap();
-        store.enroll("local_owner", "correct horse battery").unwrap();
+        store
+            .enroll("local_owner", "correct horse battery")
+            .unwrap();
 
         assert_eq!(store.account_count().unwrap(), 1);
         assert_eq!(
