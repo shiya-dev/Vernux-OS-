@@ -35,12 +35,12 @@ A component is not considered verified merely because its source file exists.
 
 | Area | Evidence | State |
 |---|---|---|
-| Rust formatting | GitHub Actions | Awaiting current run |
-| Rust unit tests | GitHub Actions | Awaiting current run |
-| Rust Clippy | GitHub Actions | Awaiting current run |
-| Qt/C++ compilation | GitHub Actions | Earlier bootstrap passed; current shell change pending |
-| QML startup | Offscreen smoke test | Pending |
-| Cuttlefish runtime | Not run | Not tested |
+| Rust formatting | GitHub Actions run 52905067523 | Passed |
+| Rust unit/integration tests | GitHub Actions runs 52905067523 and 52905090334 | Passed |
+| Rust Clippy | GitHub Actions run 52905067523 | Passed |
+| Qt/C++ compilation | GitHub Actions run 52905067523 | Passed |
+| QML startup | GitHub Actions run 52905067523 | Passed |
+| EC2 container smoke test | GitHub Actions run 52905090334 | Passed; host EC2 run still pending |\n| Cuttlefish runtime | Not run | Not tested |
 | ARM32 build | Not configured | Not tested |
 | X6532 hardware/recovery | No validated evidence | Blocked |
 
