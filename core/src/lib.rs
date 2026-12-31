@@ -135,9 +135,14 @@ mod tests {
         use axum::{body::to_bytes, http::Request};
         use tower::ServiceExt;
 
-        let mut config = SystemConfig::default();
-        config.revision = 4;
-        config.preferences.theme = state_store::Theme::Dark;
+        let config = SystemConfig {
+            revision: 4,
+            preferences: state_store::Preferences {
+                theme: state_store::Theme::Dark,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
         let response = app(config)
             .oneshot(
                 Request::builder()
