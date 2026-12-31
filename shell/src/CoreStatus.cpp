@@ -4,12 +4,14 @@
 #include <QJsonObject>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QNetworkProxy>
 #include <QUrl>
 #include <QTimer>
 
 CoreStatus::CoreStatus(QObject *parent)
     : QObject(parent)
 {
+    m_network.setProxy(QNetworkProxy::NoProxy);
 }
 
 QString CoreStatus::status() const { return m_status; }
@@ -33,6 +35,8 @@ void CoreStatus::refresh()
 
     QNetworkRequest request(QUrl(QStringLiteral("http://127.0.0.1:8787/v1/system/info")));
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("VernuxShell/0.1"));
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::ManualRedirectPolicy);
     m_reply = m_network.get(request);
     QNetworkReply *activeReply = m_reply;
     QTimer::singleShot(3000, activeReply, [activeReply]() {
