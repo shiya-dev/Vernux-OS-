@@ -46,12 +46,29 @@ async fn system_info() -> Json<SystemInfo> {
 async fn security_headers(request: Request<Body>, next: Next) -> Response<Body> {
     let mut response = next.run(request).await;
     let headers = response.headers_mut();
-    headers.insert(header::CACHE_CONTROL, "no-store".parse().expect("static header"));
-    headers.insert("x-content-type-options", "nosniff".parse().expect("static header"));
+    headers.insert(
+        header::CACHE_CONTROL,
+        "no-store".parse().expect("static header"),
+    );
+    headers.insert(
+        "x-content-type-options",
+        "nosniff".parse().expect("static header"),
+    );
     headers.insert("x-frame-options", "DENY".parse().expect("static header"));
-    headers.insert("referrer-policy", "no-referrer".parse().expect("static header"));
-    headers.insert("cross-origin-resource-policy", "same-origin".parse().expect("static header"));
-    headers.insert("content-security-policy", "default-src 'none'; frame-ancestors 'none'".parse().expect("static header"));
+    headers.insert(
+        "referrer-policy",
+        "no-referrer".parse().expect("static header"),
+    );
+    headers.insert(
+        "cross-origin-resource-policy",
+        "same-origin".parse().expect("static header"),
+    );
+    headers.insert(
+        "content-security-policy",
+        "default-src 'none'; frame-ancestors 'none'"
+            .parse()
+            .expect("static header"),
+    );
     response
 }
 
