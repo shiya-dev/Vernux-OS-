@@ -89,7 +89,7 @@ impl std::fmt::Display for IdentityError {
             Self::UnsupportedVersion => "unsupported identity store schema",
             Self::InvalidStore => "identity store is invalid",
             Self::InvalidUserId => {
-                "user id must be 3-32 lowercase ASCII letters, digits, '_' or '-'
+                "user id must be 3-32 lowercase ASCII letters, digits, '_' or '-'"
             }
             Self::InvalidPassword => "password must be 12-128 bytes",
             Self::AlreadyExists => "user id already exists",
