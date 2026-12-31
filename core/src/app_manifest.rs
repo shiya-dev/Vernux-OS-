@@ -43,7 +43,8 @@ impl AppManifest {
         if self.name.trim().is_empty() || self.name.len() > 80 || self.name.contains('\0') {
             return Err(ManifestError::InvalidName);
         }
-        if self.version.trim().is_empty() || self.version.len() > 32 || self.version.contains('\0') {
+        if self.version.trim().is_empty() || self.version.len() > 32 || self.version.contains('\0')
+        {
             return Err(ManifestError::InvalidVersion);
         }
         if !Path::new(&self.executable).is_absolute() || self.executable.contains('\0') {
