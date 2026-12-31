@@ -351,7 +351,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_unknown_schema_and_symlinked_store() {
+    fn rejects_unknown_schema_without_resetting_store() {
         let directory = TestDirectory::new();
         fs::create_dir_all(&directory.0).unwrap();
         fs::write(
