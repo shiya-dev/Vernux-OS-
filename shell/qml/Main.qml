@@ -32,19 +32,48 @@ ApplicationWindow {
             Layout.fillHeight: true
             radius: 24
             color: "#1a2433"
+
             ColumnLayout {
-                anchors.centerIn: parent
+                anchors.fill: parent
+                anchors.margins: 24
+                spacing: 14
+
                 Label {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "Welcome"
+                    text: "System status"
                     color: "#ffffff"
-                    font.pixelSize: 25
+                    font.pixelSize: 22
+                    font.bold: true
                 }
+
                 Label {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "Vernux shell development build"
-                    color: "#aab6c8"
+                    text: coreStatus.status
+                    color: coreStatus.connected ? "#73d6a0" : "#f0b66d"
+                    font.pixelSize: 17
                 }
+
+                Label {
+                    text: "Release phase: " + coreStatus.phase
+                    color: "#c4cede"
+                }
+
+                Label {
+                    text: "Core API: " + coreStatus.apiVersion
+                    color: "#c4cede"
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: "The shell connects only to the local Vernux Core development API. Privileged system controls are not enabled."
+                    color: "#8f9db1"
+                }
+
+                Button {
+                    text: "Check Core"
+                    onClicked: coreStatus.refresh()
+                }
+
+                Item { Layout.fillHeight: true }
             }
         }
     }
