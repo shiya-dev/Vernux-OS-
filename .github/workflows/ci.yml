@@ -37,6 +37,13 @@ jobs:
           status=$?
           if [ "$status" -ne 124 ]; then exit "$status"; fi
 
+  shell-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check test script syntax
+        run: bash -n scripts/test-ec2.sh scripts/test-android-adb.sh
+
   container-smoke:
     runs-on: ubuntu-latest
     steps:
