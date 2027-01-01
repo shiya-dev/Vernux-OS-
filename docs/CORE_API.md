@@ -61,10 +61,14 @@ same state directory. Account records use Argon2id password hashes with random
 salts; plaintext passwords are not stored. The file is bounded to 256 KiB and
 uses owner-only permissions and atomic replacement on Unix.
 
-The identity library currently supports local enrollment and password
-verification, but enrollment is not exposed over HTTP or through a CLI. Any
-future caller must enforce owner-controlled first-account bootstrap or an
-owner-issued invitation before calling enrollment. A future login handler must
+The identity library supports local enrollment and password verification. The
+`vernux-admin bootstrap <user-id>` command provides the first-account path: it
+prompts for the password twice without terminal echo, requires matching input,
+serializes bootstrap attempts with an OS file lock, and refuses to proceed when
+an account already exists. It is a local administrative operation, not an HTTP
+route. Run it only from a trusted local administrative session with access to
+the owner-only state directory. Additional account enrollment and invitations
+are not implemented. A future login handler must
 also use a uniform failure response, perform a dummy password verification for
 unknown users, rate-limit attempts, and issue bearer tokens only after
 successful verification. No login, enrollment, or token-issuance route exists
