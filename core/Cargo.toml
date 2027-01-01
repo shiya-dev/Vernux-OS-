@@ -6,6 +6,8 @@ license = "MIT"
 
 [dependencies]
 argon2 = "0.5"
+fs2 = "0.4"
+rpassword = "7"
 axum = "0.8"
 getrandom = "0.3"
 sha2 = "0.10"
