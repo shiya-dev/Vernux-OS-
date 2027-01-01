@@ -12,6 +12,7 @@ A component is not considered verified merely because its source file exists.
 - Common response hardening headers and graceful Ctrl-C shutdown.
 - Versioned JSON state store for non-secret preferences, bounded to 64 KiB.
 - Persistent local identity store with bounded versioned JSON, Argon2id password hashes and random salts, owner-only file permissions, atomic writes, enrollment/verification library methods, and persistence tests.
+- Local `vernux-admin bootstrap <user-id>` first-account command with hidden password prompts, confirmation, cross-process bootstrap locking, and refusal when an account already exists (source added; verification pending).
 - Internal in-memory session registry with 256-bit random bearer tokens, SHA-256 token-digest storage, expiry, capacity limits, validation, and revocation.
 - Bearer authentication middleware protecting `GET /v1/session/whoami`; rejects missing, malformed, duplicate, expired, and revoked credentials, and exposes only the authenticated user ID to the handler.
 - Owner-only state directory/file permissions on Unix and atomic same-directory writes.
@@ -44,7 +45,7 @@ A component is not considered verified merely because its source file exists.
 
 | Area | Evidence | State |
 |---|---|---|
-| Rust formatting/tests/Clippy | Manual EC2 Docker run after commit `f2653607b9636f427c1e53fbf46606d83d785b64` | Passed: `cargo fmt --check`, all 24 tests (including identity enrollment, verification, persistence, and validation), and Clippy with `-D warnings` |
+| Rust formatting/tests/Clippy | Manual EC2 Docker run after commit `f2653607b9636f427c1e53fbf46606d83d785b64` | Passed on the prior identity-store revision: `cargo fmt --check`, all 24 tests, and Clippy with `-D warnings`; bootstrap CLI revision pending re-verification |
 | Qt/C++ compilation and QML startup | CI run 52905067523 (prior revision) | Passed on prior revision |
 | EC2 container smoke test | Manual EC2 run after commit `03697ecc08b4761722ae51ec2fd53c3a4f35c81b` | Passed: health and system-info endpoints; loopback listener; no capabilities; read-only root filesystem |
 | Cuttlefish TCP reverse transport | Guest connected to host listener; payload was empty | Partially verified; HTTP integration unresolved |
