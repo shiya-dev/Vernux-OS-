@@ -51,7 +51,7 @@ fn bootstrap_identity(
     let lock_path = directory.join(".bootstrap.lock");
     let lock = {
         let mut options = fs::OpenOptions::new();
-        options.read(true).write(true).create(true);
+        options.read(true).write(true).create(true).truncate(false);
         #[cfg(unix)]
         {
             use std::os::unix::fs::OpenOptionsExt;
