@@ -64,8 +64,11 @@ fn bootstrap_identity(
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(directory.join(".bootstrap.lock"), fs::Permissions::from_mode(0o600))
-            .map_err(|error| error.to_string())?;
+        fs::set_permissions(
+            directory.join(".bootstrap.lock"),
+            fs::Permissions::from_mode(0o600),
+        )
+        .map_err(|error| error.to_string())?;
     }
     FileExt::lock_exclusive(&lock).map_err(|error| error.to_string())?;
 
@@ -134,8 +137,13 @@ mod tests {
     #[test]
     fn creates_only_the_first_local_account() {
         let directory = TestDirectory::new();
-        bootstrap_identity(&directory.0, "local_owner", "correct horse battery", "correct horse battery")
-            .unwrap();
+        bootstrap_identity(
+            &directory.0,
+            "local_owner",
+            "correct horse battery",
+            "correct horse battery",
+        )
+        .unwrap();
 
         let store = IdentityStore::open(&directory.0).unwrap();
         assert_eq!(store.account_count().unwrap(), 1);
@@ -155,8 +163,13 @@ mod tests {
     #[test]
     fn rejects_mismatched_password_confirmation() {
         let directory = TestDirectory::new();
-        let error = bootstrap_identity(&directory.0, "local_owner", "correct horse battery", "different password")
-            .unwrap_err();
+        let error = bootstrap_identity(
+            &directory.0,
+            "local_owner",
+            "correct horse battery",
+            "different password",
+        )
+        .unwrap_err();
         assert!(error.contains("do not match"));
         assert!(!directory.0.exists());
     }
